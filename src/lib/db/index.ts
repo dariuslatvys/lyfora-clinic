@@ -16,8 +16,15 @@ function resolveDbPath() {
 }
 
 function bootstrapDbFile(dbPath: string) {
-  if (fs.existsSync(dbPath)) return;
   fs.mkdirSync(path.dirname(dbPath), { recursive: true });
+  // On Vercel, /tmp can keep a stale SQLite from an older deploy/warm instance
+  // (missing newly seeded users such as Sergejus). Always refresh from the
+  // shipped demo DB on cold start; local/dev keeps the existing file.
+  if (process.env.VERCEL && fs.existsSync(BUNDLED_DEMO)) {
+    fs.copyFileSync(BUNDLED_DEMO, dbPath);
+    return;
+  }
+  if (fs.existsSync(dbPath)) return;
   if (fs.existsSync(BUNDLED_DEMO)) {
     fs.copyFileSync(BUNDLED_DEMO, dbPath);
     return;

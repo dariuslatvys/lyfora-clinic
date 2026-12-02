@@ -110,6 +110,12 @@ export async function loginWithPassword(
       "@/lib/health/pavlovas-patient"
     );
     ensurePavlovasPatient();
+    // New users may have been inserted after the first password sync.
+    const { ensureDemoPasswords } = await import(
+      "@/lib/auth/ensure-demo-passwords"
+    );
+    const { getSqlite } = await import("@/lib/db");
+    ensureDemoPasswords(getSqlite());
   }
   const db = getDb();
   const user = db

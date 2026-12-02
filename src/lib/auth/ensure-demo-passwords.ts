@@ -2,6 +2,7 @@ import bcrypt from "bcryptjs";
 import type Database from "better-sqlite3";
 
 let appliedFor = "";
+let appliedUserCount = 0;
 
 /**
  * When DEMO_PASSWORD is set (Vercel / hosted), rehash all users so demo
@@ -10,22 +11,22 @@ let appliedFor = "";
 export function ensureDemoPasswords(sqlite: Database.Database) {
   const password = process.env.DEMO_PASSWORD?.trim();
   if (!password) return;
-  if (appliedFor === password) return;
 
   const users = sqlite
     .prepare(`SELECT id, password_hash FROM users`)
     .all() as { id: string; password_hash: string }[];
   if (!users.length) {
     appliedFor = password;
+    appliedUserCount = 0;
     return;
   }
 
-  const alreadyOk = users.every((u) =>
-    bcrypt.compareSync(password, u.password_hash)
-  );
-  if (alreadyOk) {
-    appliedFor = password;
-    return;
+  // Re-run when new users appear after the first sync (e.g. ensurePavlovasPatient).
+  if (appliedFor === password && appliedUserCount === users.length) {
+    const alreadyOk = users.every((u) =>
+      bcrypt.compareSync(password, u.password_hash)
+    );
+    if (alreadyOk) return;
   }
 
   const hash = bcrypt.hashSync(password, 10);
@@ -35,4 +36,5 @@ export function ensureDemoPasswords(sqlite: Database.Database) {
   });
   tx();
   appliedFor = password;
+  appliedUserCount = users.length;
 }

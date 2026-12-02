@@ -292,8 +292,9 @@ function seedLabUpload() {
   fs.mkdirSync(dir, { recursive: true });
   const src = path.join(
     process.cwd(),
-    "public",
-    "demo",
+    "data",
+    "lyfora-source",
+    "labs",
     "pavlovas",
     "laboratoriniu_tyrimu_rezultatai.pdf"
   );

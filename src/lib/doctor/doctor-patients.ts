@@ -4,6 +4,7 @@ import { patients, users } from "@/lib/db/schema";
 import { patientDisplayName } from "@/lib/i18n/patient-name";
 import type { DoctorPatientOption } from "@/lib/doctor/doctor-calendar";
 import { ensurePetraitisPatient } from "@/lib/health/petraitis-patient";
+import { ensurePavlovasPatient } from "@/lib/health/pavlovas-patient";
 
 /** Demo contact fields for fragment search (phone / asmens kodas). */
 const DEMO_CONTACTS: Record<
@@ -33,10 +34,17 @@ const DEMO_CONTACTS: Record<
     nameLt: ["Petras", "Petraitis"],
     nameEn: ["Peter", "Peters"],
   },
+  patient_pavlovas: {
+    phone: "+37060474442",
+    nationalId: "38509050593",
+    nameLt: ["Sergejus", "Pavlovas"],
+    nameEn: ["Sergejus", "Pavlovas"],
+  },
 };
 
 export function loadDoctorPatientOptions(): DoctorPatientOption[] {
   ensurePetraitisPatient();
+  ensurePavlovasPatient();
   const db = getDb();
   const list = db.select().from(patients).all();
   return list.map((p) => {

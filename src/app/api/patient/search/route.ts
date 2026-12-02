@@ -29,7 +29,11 @@ export async function GET(req: Request) {
 
   const locale = (current.user.locale as Locale) || "lt";
   const sex = (current.patient.sex as "male" | "female") || "male";
-  const patientName = patientDisplayName(current.patient.sex, locale);
+  const patientName = patientDisplayName(
+    current.patient.sex,
+    locale,
+    current.patient.id
+  );
 
   const hits = runPatientSearch({
     patientId: current.patient.id,

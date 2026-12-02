@@ -15,6 +15,7 @@ import {
 } from "@/lib/doctor/doctor-calendar";
 import { countPatientVisits } from "@/lib/doctor/doctor-patients-meta";
 import { ensurePetraitisPatient } from "@/lib/health/petraitis-patient";
+import { ensurePavlovasPatient } from "@/lib/health/pavlovas-patient";
 import { loadDigitalTwin } from "@/lib/health/load-twin";
 import { patientDisplayName } from "@/lib/i18n/patient-name";
 import { t, type Locale } from "@/lib/i18n/dictionary";
@@ -103,6 +104,7 @@ function colourOfFlag(flag: string | null | undefined): RiskColour {
 export function loadDoctorAnalytics(locale: Locale): AnalyticsPayload {
   ensureSchema();
   ensurePetraitisPatient();
+  ensurePavlovasPatient();
   const labels = t(locale);
   const db = getDb();
   const pts = db.select().from(patients).all();

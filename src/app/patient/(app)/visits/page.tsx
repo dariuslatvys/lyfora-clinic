@@ -11,6 +11,7 @@ import {
   questionnaireStorageKey,
 } from "@/lib/health/questionnaire";
 import { ensurePetraitisPatient } from "@/lib/health/petraitis-patient";
+import { ensurePavlovasPatient } from "@/lib/health/pavlovas-patient";
 
 export default async function VisitsPage() {
   const current = await getCurrentUser();
@@ -21,6 +22,7 @@ export default async function VisitsPage() {
 
   ensureSchema();
   ensurePetraitisPatient();
+  ensurePavlovasPatient();
   const db = getDb();
   const key = questionnaireStorageKey();
   const row = db

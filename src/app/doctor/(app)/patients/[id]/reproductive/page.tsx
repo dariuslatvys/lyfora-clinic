@@ -8,6 +8,7 @@ import { patientDisplayName } from "@/lib/i18n/patient-name";
 import { ensureSchema, getDb } from "@/lib/db";
 import { patients } from "@/lib/db/schema";
 import { ensurePetraitisPatient } from "@/lib/health/petraitis-patient";
+import { ensurePavlovasPatient } from "@/lib/health/pavlovas-patient";
 import { ReproductivePhenotypesPanel } from "@/components/patient/reproductive-phenotypes";
 
 export default async function DoctorPatientWomenHealthPage({
@@ -22,6 +23,7 @@ export default async function DoctorPatientWomenHealthPage({
   const { id } = await params;
   ensureSchema();
   ensurePetraitisPatient();
+  ensurePavlovasPatient();
   const twin = loadDigitalTwin(id, locale);
   if (!twin) notFound();
 

@@ -1,0 +1,10 @@
+{
+  "source": "Sergejus_MyHeritage_raw_dna_data.csv",
+  "format": "myheritage",
+  "riskTableSnps": 158,
+  "matched": 0,
+  "missing": 158,
+  "skippedNoCall": 0,
+  "pendingDnaImport": true,
+  "genotypes": []
+}

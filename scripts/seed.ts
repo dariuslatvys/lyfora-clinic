@@ -890,20 +890,40 @@ async function main() {
       .get(patientId) as { c: number }
   ).c;
 
+  // Real Male 3 profile (Sergejus Pavlovas) — labs + questionnaire; DNA genotypes
+  // are imported when snp_genotypes_pavlovas.json is populated.
+  const { ensurePavlovasPatient } = await import(
+    "../src/lib/health/pavlovas-patient"
+  );
+  ensurePavlovasPatient();
+  const pavlovasMarkerCount = (
+    sqlite
+      .prepare(`SELECT COUNT(*) AS c FROM marker_results WHERE patient_id = ?`)
+      .get("patient_pavlovas") as { c: number }
+  ).c;
+  const pavlovasGenoCount = (
+    sqlite
+      .prepare(`SELECT COUNT(*) AS c FROM snp_genotypes WHERE patient_id = ?`)
+      .get("patient_pavlovas") as { c: number }
+  ).c;
+
   console.log("Seeded Lyfora DB");
-  console.log("  patients: Jonas Jonaitis / John Doe (labs + SNP + NGS), Rasa Rasaitė / Jane Smith (labs + hormones + SNP + NGS)");
+  console.log("  patients: Jonas Jonaitis / John Doe (labs + SNP + NGS), Rasa Rasaitė / Jane Smith (labs + hormones + SNP + NGS), Sergejus Pavlovas (real labs + DNA)");
   console.log("  SNPs:", snps.length);
   console.log(
     "  marker results: male",
     maleMarkerCount,
     "female",
-    femaleMarkerCount
+    femaleMarkerCount,
+    "pavlovas",
+    pavlovasMarkerCount
   );
   console.log("  male microarray genotypes:", maleGeno.genotypes.length);
   console.log("  female microarray genotypes:", femaleGeno.genotypes.length);
+  console.log("  pavlovas microarray genotypes:", pavlovasGenoCount);
   console.log("  male rare:", rareMale.variants.length, "female rare:", rareFemale.variants.length);
   console.log(
-    "  logins: pacientas@lyfora.lt / paciente@lyfora.lt / gydytojas@lyfora.lt (password from DEMO_PASSWORD)"
+    "  logins: pacientas@lyfora.lt / paciente@lyfora.lt / sergejus@lyfora.lt / gydytojas@lyfora.lt (password from DEMO_PASSWORD)"
   );
 }
 

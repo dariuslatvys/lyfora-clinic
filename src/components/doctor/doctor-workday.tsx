@@ -34,7 +34,11 @@ export function DoctorWorkday({
         .filter((c) => c.colour === "red" || c.colour === "orange")
         .map((c) => ({
           patientId: twin!.patient.id,
-          name: patientDisplayName(twin!.patient.sex, locale),
+          name: patientDisplayName(
+            twin!.patient.sex,
+            locale,
+            twin!.patient.id
+          ),
           cat: labels.categoryNames[c.id] || c.id,
           colour: c.colour,
           summary: c.summary,

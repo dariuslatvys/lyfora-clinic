@@ -31,6 +31,7 @@ Po `DEMO_PASSWORD=… npm run db:seed` galima jungtis kaip:
 |------|------------|
 | Pacientas (vyras) | `pacientas@lyfora.lt` |
 | Pacientė (moteris) | `paciente@lyfora.lt` |
+| Pacientas (Sergejus Pavlovas) | `sergejus@lyfora.lt` |
 | Gydytojas | `gydytojas@lyfora.lt` |
 
 Slaptažodis — tik tas, kurį pateikėte `DEMO_PASSWORD`. Į repo įtrauktame `data/demo/lyfora.sqlite` nėra žinomų prisijungimo slaptažodžių.
@@ -58,7 +59,7 @@ SQLite demo DB yra `data/demo/lyfora.sqlite` (Vercel’e kopijuojama į `/tmp`).
 Būtina prisijungimui:
 
 - `SESSION_SECRET` — ilga atsitiktinė eilutė (`openssl rand -base64 48`)
-- `DEMO_PASSWORD` — slaptažodis demo paskyroms (`pacientas@…` / `paciente@…` / `gydytojas@…`)
+- `DEMO_PASSWORD` — slaptažodis demo paskyroms (`pacientas@…` / `paciente@…` / `sergejus@…` / `gydytojas@…`)
 
 Nebūtina (Ask AI):
 

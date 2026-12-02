@@ -23,7 +23,11 @@ export default async function PatientLayout({
   }
   const locale = (current.user.locale as "lt" | "en") || "lt";
   const labels = t(locale);
-  const name = patientDisplayName(current.patient.sex, locale);
+  const name = patientDisplayName(
+    current.patient.sex,
+    locale,
+    current.patient.id
+  );
 
   async function logout() {
     "use server";

@@ -47,8 +47,26 @@ function colourForCount(
 function snpFileMeta(
   sex: "male" | "female",
   testedCount: number,
-  totalCount: number
+  totalCount: number,
+  patientId?: string
 ): DnaSourceFile {
+  if (patientId === "patient_pavlovas") {
+    return {
+      kind: "snp",
+      fileName: "Sergejus_MyHeritage_raw_dna_data.csv",
+      labNameLt: "MyHeritage DNA",
+      labNameEn: "MyHeritage DNA",
+      testedAt: "2026-12-02",
+      statusLt:
+        testedCount > 0
+          ? `ištirta ${testedCount} iš ${totalCount} žymenų`
+          : "DNR failas laukia importo",
+      statusEn:
+        testedCount > 0
+          ? `tested ${testedCount} of ${totalCount} markers`
+          : "DNA file pending import",
+    };
+  }
   return {
     kind: "snp",
     fileName:
@@ -120,7 +138,11 @@ export function loadDnaPanel(patientId: string): DnaPanel | null {
     if (fromDb) {
       allele1 = fromDb.allele1;
       allele2 = fromDb.allele2;
-    } else if (demoCounts[def.snpId] != null) {
+    } else if (
+      // Real patient profiles must not fall back to synthetic demo genotypes.
+      patientId !== "patient_pavlovas" &&
+      demoCounts[def.snpId] != null
+    ) {
       const syn = genotypeFromRiskCount(def, demoCounts[def.snpId]!);
       allele1 = syn.allele1;
       allele2 = syn.allele2;
@@ -179,7 +201,7 @@ export function loadDnaPanel(patientId: string): DnaPanel | null {
     none: results.filter((r) => r.colour === "none").length,
   };
 
-  const snp = snpFileMeta(sex, testedCount, results.length);
+  const snp = snpFileMeta(sex, testedCount, results.length, patientId);
   const files: DnaSourceFile[] = [snp];
   if (patient.hasNgsVcf || rare.length > 0) {
     files.push(vcfFileMeta(sex, rare.length));

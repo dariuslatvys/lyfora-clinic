@@ -46,7 +46,11 @@ export default async function DigitalTwinPage({
   const initialTab =
     view === "lab" ? ("lab" as const) : view === "summary" ? ("summary" as const) : undefined;
 
-  const name = patientDisplayName(current.patient.sex, locale);
+  const name = patientDisplayName(
+    current.patient.sex,
+    locale,
+    current.patient.id
+  );
   const attention = twin.categories.filter((c) => RANK[c.colour] >= 3);
   const today = formatDate(new Date(), locale, {
     year: "numeric",

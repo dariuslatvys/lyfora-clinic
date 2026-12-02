@@ -104,6 +104,13 @@ export async function loginWithPassword(
   role?: "patient" | "doctor"
 ) {
   ensureSchema();
+  // Materialize real/demo patients that are not yet in the bundled SQLite.
+  if (role === "patient" || !role) {
+    const { ensurePavlovasPatient } = await import(
+      "@/lib/health/pavlovas-patient"
+    );
+    ensurePavlovasPatient();
+  }
   const db = getDb();
   const user = db
     .select()

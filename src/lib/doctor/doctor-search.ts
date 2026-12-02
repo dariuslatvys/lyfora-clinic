@@ -144,7 +144,7 @@ export function runDoctorSearch(input: {
   ensureSchema();
   const db = getDb();
   for (const p of db.select().from(patients).all()) {
-    const name = patientDisplayName(p.sex, locale);
+    const name = patientDisplayName(p.sex, locale, p.id);
     const twin = loadDigitalTwin(p.id, locale);
     const attention =
       twin?.categories

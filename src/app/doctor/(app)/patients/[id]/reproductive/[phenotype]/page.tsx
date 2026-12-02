@@ -8,6 +8,7 @@ import { patientDisplayName } from "@/lib/i18n/patient-name";
 import { ensureSchema, getDb } from "@/lib/db";
 import { patients } from "@/lib/db/schema";
 import { ensurePetraitisPatient } from "@/lib/health/petraitis-patient";
+import { ensurePavlovasPatient } from "@/lib/health/pavlovas-patient";
 import { PhenotypeDetailView } from "@/components/patient/phenotype-detail";
 import { PmosReportView } from "@/components/patient/pmos-report";
 import {
@@ -35,6 +36,7 @@ export default async function DoctorReproductivePhenotypePage({
   const { id, phenotype: raw } = await params;
   ensureSchema();
   ensurePetraitisPatient();
+  ensurePavlovasPatient();
   const twin = loadDigitalTwin(id, locale);
   if (!twin) notFound();
 

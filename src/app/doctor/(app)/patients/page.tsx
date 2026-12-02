@@ -10,6 +10,7 @@ import { getCurrentUser } from "@/lib/auth/session";
 import { patientDisplayName } from "@/lib/i18n/patient-name";
 import { loadDigitalTwin } from "@/lib/health/load-twin";
 import { ensurePetraitisPatient } from "@/lib/health/petraitis-patient";
+import { ensurePavlovasPatient } from "@/lib/health/pavlovas-patient";
 import { t, type Locale } from "@/lib/i18n/dictionary";
 import type { RiskColour } from "@/lib/health/colours";
 import {
@@ -31,6 +32,7 @@ const RANK: Record<RiskColour, number> = {
 export default async function DoctorPatientsPage() {
   ensureSchema();
   ensurePetraitisPatient();
+  ensurePavlovasPatient();
   const current = await getCurrentUser();
   const locale = ((current?.user.locale as Locale) || "lt") as Locale;
   const labels = t(locale);

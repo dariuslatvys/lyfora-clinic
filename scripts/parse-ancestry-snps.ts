@@ -1,11 +1,15 @@
 /**
- * Match an AncestryDNA (or 23andMe) raw file against Gene_SNP_Risk_Table
+ * Match an AncestryDNA / 23andMe / MyHeritage raw file against Gene_SNP_Risk_Table
  * and write only the genotypes that exist in both.
  *
  * Usage:
  *   npx tsx scripts/parse-ancestry-snps.ts \
  *     --dna data/lyfora-source/dna/SamplemanDNA.txt \
  *     --out data/parsed/snp_genotypes_male.json
+ *
+ *   npx tsx scripts/parse-ancestry-snps.ts \
+ *     --dna data/lyfora-source/dna/Sergejus_MyHeritage_raw_dna_data.csv \
+ *     --out data/parsed/snp_genotypes_pavlovas.json
  */
 import fs from "fs";
 import path from "path";
@@ -52,7 +56,7 @@ function loadWantedRsIds(): Set<string> {
 function parseDnaFile(filePath: string, want: Set<string>) {
   const text = fs.readFileSync(filePath, "utf8");
   const found = new Map<string, Genotype>();
-  let format: "ancestry" | "23andme" | "unknown" = "unknown";
+  let format: "ancestry" | "23andme" | "myheritage" | "unknown" = "unknown";
   let skippedNoCall = 0;
 
   for (const raw of text.split(/\r?\n/)) {
@@ -60,20 +64,53 @@ function parseDnaFile(filePath: string, want: Set<string>) {
     if (!line || line.startsWith("#")) {
       if (/AncestryDNA/i.test(line)) format = "ancestry";
       if (/23andMe/i.test(line)) format = "23andme";
+      if (/MyHeritage/i.test(line)) format = "myheritage";
       continue;
     }
     if (/^rsid\b/i.test(line) || /^allele1\b/i.test(line)) continue;
+    // MyHeritage CSV header: RSID,CHROMOSOME,POSITION,RESULT
+    if (/^RSID,/i.test(line)) {
+      format = "myheritage";
+      continue;
+    }
 
-    const parts = line.split(/\t+/);
+    // Prefer CSV (MyHeritage) when commas present; else tab-separated.
+    const parts = line.includes(",")
+      ? line.split(",").map((p) => p.trim().replace(/^"|"$/g, ""))
+      : line.split(/\t+/);
     if (parts.length < 4) continue;
 
     let rsid = "";
     let a1 = "";
     let a2 = "";
 
+    // MyHeritage: RSID,CHROMOSOME,POSITION,RESULT (e.g. AG / --)
+    if (
+      parts.length >= 4 &&
+      /^rs\d+/i.test(parts[0]!) &&
+      /^[ACGTDI-]{1,2}$/i.test(parts[3]!) &&
+      (format === "myheritage" || line.includes(","))
+    ) {
+      rsid = parts[0]!;
+      const gt = parts[3]!.toUpperCase();
+      if (gt === "--" || gt === "00" || gt === "DD" || gt === "II") {
+        skippedNoCall += 1;
+        continue;
+      }
+      if (gt.length === 2) {
+        a1 = gt[0]!;
+        a2 = gt[1]!;
+      } else if (gt.length === 1) {
+        a1 = gt;
+        a2 = gt;
+      } else {
+        continue;
+      }
+      if (format === "unknown") format = "myheritage";
+    }
     // AncestryDNA: rsid chrom position allele1 allele2
     // 23andMe:     rsid chrom position genotype (e.g. AG)
-    if (parts.length >= 5 && parts[3]!.length === 1 && parts[4]!.length === 1) {
+    else if (parts.length >= 5 && parts[3]!.length === 1 && parts[4]!.length === 1) {
       rsid = parts[0]!;
       a1 = parts[3]!;
       a2 = parts[4]!;

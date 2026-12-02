@@ -28,6 +28,7 @@ import {
   listClinicVisitsForPatient,
 } from "@/lib/health/clinic-visits";
 import { ensurePetraitisPatient } from "@/lib/health/petraitis-patient";
+import { ensurePavlovasPatient } from "@/lib/health/pavlovas-patient";
 import { DoctorIssuePrescription } from "@/components/doctor/doctor-issue-prescription";
 
 const RANK: Record<RiskColour, number> = {
@@ -54,6 +55,7 @@ export default async function DoctorPatientChartPage({
   const query = (await searchParams) || {};
   ensureSchema();
   ensurePetraitisPatient();
+  ensurePavlovasPatient();
   const twin = loadDigitalTwin(id, locale);
   if (!twin) notFound();
 

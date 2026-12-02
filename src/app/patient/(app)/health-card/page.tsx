@@ -15,6 +15,7 @@ import {
 import { HealthCardTabs } from "@/components/patient/health-card-tabs";
 import { loadDigitalTwin } from "@/lib/health/load-twin";
 import { ensurePetraitisPatient } from "@/lib/health/petraitis-patient";
+import { ensurePavlovasPatient } from "@/lib/health/pavlovas-patient";
 
 const CARD_TABS: HealthCardTabId[] = [
   "sum",
@@ -44,6 +45,7 @@ export default async function HealthCardPage({
 
   ensureSchema();
   ensurePetraitisPatient();
+  ensurePavlovasPatient();
   const db = getDb();
   const key = questionnaireStorageKey();
   const row = db

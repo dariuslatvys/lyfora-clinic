@@ -14,7 +14,7 @@ import {
 
 export const PAVLOVAS_ID = PAVLOVAS_PATIENT_ID;
 export const PAVLOVAS_USER_ID = "user_patient_pavlovas";
-export const PAVLOVAS_EMAIL = "sergejus@lyfora.lt";
+export const PAVLOVAS_EMAIL = "sergejus@lyfora.lt"; // always lowercase for login match
 
 const BLOOD_PATH = path.join(
   process.cwd(),

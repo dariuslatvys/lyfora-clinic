@@ -496,13 +496,7 @@ export default async function CategoryDetailPage({
                   </p>
                 </div>
               )}
-              <div
-                className={`mt-3 pr-1 ${
-                  genesOnly || cat.id === "pharmacogenetics"
-                    ? ""
-                    : "max-h-[480px] overflow-auto"
-                }`}
-              >
+              <div className="mt-3 pr-1">
                 {cat.id === "pharmacogenetics" ? (
                   <PharmaGenesTabs
                     locale={locale}

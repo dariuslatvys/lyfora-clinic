@@ -252,7 +252,9 @@ export function PrivacyView({
   const [active, setActive] = useState<PolicyId>("privacy");
   const [prefs, setPrefs] = useState(DEFAULT_PREFS);
   const [savedFlash, setSavedFlash] = useState(false);
-  const [pending, setPending] = useState<PendingConsent[]>(DEMO_PENDING);
+  const [pending, setPending] = useState<PendingConsent[]>(() =>
+    patientHint === "patient_pavlovas" ? [] : DEMO_PENDING
+  );
   const [pendingFlash, setPendingFlash] = useState<string | null>(null);
   const [doctorAccess, setDoctorAccess] = useState<Record<string, boolean>>(
     () =>

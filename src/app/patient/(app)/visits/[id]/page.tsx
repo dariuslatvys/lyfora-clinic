@@ -39,6 +39,7 @@ import {
   getClinicVisit,
   listClinicVisitAttachments,
 } from "@/lib/health/clinic-visits";
+import { usesOnlyRealClinicalData } from "@/lib/health/patient-data-mode";
 import { sanitizeHttpsUrl } from "@/lib/security/safe-http-url";
 
 function guessCategory(categoriesJson: string): HealthCategoryId | null {
@@ -209,6 +210,8 @@ export default async function VisitDetailPage({
       </div>
     );
   }
+
+  if (usesOnlyRealClinicalData(current.patient.id)) notFound();
 
   const visit = getVisit(id);
   if (!visit) notFound();

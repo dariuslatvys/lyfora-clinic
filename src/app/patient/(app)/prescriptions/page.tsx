@@ -6,6 +6,7 @@ import {
 } from "@/lib/health/demo-prescriptions";
 import { PrescriptionsView } from "@/components/patient/prescriptions-view";
 import { loadDigitalTwin } from "@/lib/health/load-twin";
+import { usesOnlyRealClinicalData } from "@/lib/health/patient-data-mode";
 import { t } from "@/lib/i18n/dictionary";
 
 export default async function PrescriptionsPage({
@@ -33,12 +34,13 @@ export default async function PrescriptionsPage({
         subcategory: s.subcategory,
       })) || [];
 
+  const realOnly = usesOnlyRealClinicalData(current.patient.id);
   return (
     <PrescriptionsView
       locale={locale}
-      active={activePrescriptions()}
-      history={historicalPrescriptions()}
-      initialRxId={sp.rx || null}
+      active={realOnly ? [] : activePrescriptions()}
+      history={realOnly ? [] : historicalPrescriptions()}
+      initialRxId={realOnly ? null : sp.rx || null}
       pharmaSnps={pharmaSnps}
       colourLabels={labels.geneColourLabels as Record<import("@/lib/health/colours").RiskColour, string>}
     />

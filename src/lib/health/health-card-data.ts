@@ -2,6 +2,7 @@ import { pastVisits, type DemoVisit } from "./demo-visits";
 import type { QuestionnaireAnswers } from "./questionnaire";
 import { formatFamilyMemberSummary } from "./family-history";
 import { optionLabel } from "./questionnaire";
+import { usesOnlyRealClinicalData } from "./patient-data-mode";
 
 export type HealthCardTabId =
   | "sum"
@@ -369,6 +370,7 @@ export function buildHealthCard(input: {
   answers: QuestionnaireAnswers;
   patientId?: string | null;
 }): HealthCardModel {
+  const realOnly = usesOnlyRealClinicalData(input.patientId);
   const v = input.answers.values || {};
   const height = num(v["1_basic_profile_health_metrics__height"]);
   const weight = num(v["1_basic_profile_health_metrics__weight"]);
@@ -404,7 +406,11 @@ export function buildHealthCard(input: {
       en: `Insect: ${a}`,
       href: qAllergies,
     });
-  if (!allergyItems.some((x) => /penicilin/i.test(x.lt + x.en))) {
+  // Demo patients get a seeded penicillin allergy; real profiles stay questionnaire-only.
+  if (
+    !realOnly &&
+    !allergyItems.some((x) => /penicilin/i.test(x.lt + x.en))
+  ) {
     allergyItems.push({
       lt: "Penicilinas (bėrimas)",
       en: "Penicillin (rash)",
@@ -422,6 +428,26 @@ export function buildHealthCard(input: {
       nameLt: name,
       nameEn: name,
     };
+    if (realOnly) {
+      return {
+        code: m.code,
+        nameLt: m.nameLt,
+        nameEn: m.nameEn,
+        since: "—",
+        statusLt: "iš klausimyno",
+        statusEn: "from questionnaire",
+        byLt: "—",
+        byEn: "—",
+        href: qConditions,
+        links: [
+          {
+            href: qConditions,
+            labelLt: "Klausimynas",
+            labelEn: "Questionnaire",
+          },
+        ],
+      };
+    }
     const href =
       m.code === "I10"
         ? "/patient/marker/BLOOD_PRESSURE?cat=cardiovascular"
@@ -452,7 +478,7 @@ export function buildHealthCard(input: {
       ],
     };
   });
-  if (!conditions.some((c) => c.code.startsWith("E78"))) {
+  if (!realOnly && !conditions.some((c) => c.code.startsWith("E78"))) {
     conditions.push({
       code: "E78.0",
       nameLt: "Gryna hipercholesterolemija",
@@ -477,44 +503,47 @@ export function buildHealthCard(input: {
       ],
     });
   }
-  if (input.sex === "female") {
-    conditions.push({
-      code: "Z15.01",
-      nameLt: "Genetinis polinkis į piktybinį naviką (PALB2)",
-      nameEn: "Genetic susceptibility to malignant neoplasm (PALB2)",
-      since: "2025-12-16",
-      statusLt: "aktyvi",
-      statusEn: "active",
-      byLt: "Dr. Eglė Navickaitė",
-      byEn: "Dr. Eglė Navickaitė",
-      href: "/patient/digital-twin/oncology#section-rare",
-      links: [
-        {
-          href: "/patient/rare/PALB2",
-          labelLt: "NKS radinys",
-          labelEn: "NGS finding",
-        },
-      ],
-    });
-  } else {
-    conditions.push({
-      code: "Z15.89",
-      nameLt: "Genetinis polinkis į širdies ligas (MYBPC3)",
-      nameEn: "Genetic susceptibility to cardiac disease (MYBPC3)",
-      since: "2025-12-16",
-      statusLt: "aktyvi",
-      statusEn: "active",
-      byLt: "Dr. Eglė Navickaitė",
-      byEn: "Dr. Eglė Navickaitė",
-      href: "/patient/digital-twin/cardiovascular#section-rare",
-      links: [
-        {
-          href: "/patient/visits/v-2025-12-16",
-          labelLt: "Genetiko vizitas",
-          labelEn: "Genetics visit",
-        },
-      ],
-    });
+  // Demo-only narrative rare findings (not from this patient's DNA/labs).
+  if (!realOnly) {
+    if (input.sex === "female") {
+      conditions.push({
+        code: "Z15.01",
+        nameLt: "Genetinis polinkis į piktybinį naviką (PALB2)",
+        nameEn: "Genetic susceptibility to malignant neoplasm (PALB2)",
+        since: "2025-12-16",
+        statusLt: "aktyvi",
+        statusEn: "active",
+        byLt: "Dr. Eglė Navickaitė",
+        byEn: "Dr. Eglė Navickaitė",
+        href: "/patient/digital-twin/oncology#section-rare",
+        links: [
+          {
+            href: "/patient/rare/PALB2",
+            labelLt: "NKS radinys",
+            labelEn: "NGS finding",
+          },
+        ],
+      });
+    } else {
+      conditions.push({
+        code: "Z15.89",
+        nameLt: "Genetinis polinkis į širdies ligas (MYBPC3)",
+        nameEn: "Genetic susceptibility to cardiac disease (MYBPC3)",
+        since: "2025-12-16",
+        statusLt: "aktyvi",
+        statusEn: "active",
+        byLt: "Dr. Eglė Navickaitė",
+        byEn: "Dr. Eglė Navickaitė",
+        href: "/patient/digital-twin/cardiovascular#section-rare",
+        links: [
+          {
+            href: "/patient/visits/v-2025-12-16",
+            labelLt: "Genetiko vizitas",
+            labelEn: "Genetics visit",
+          },
+        ],
+      });
+    }
   }
 
   // Jonas Jonaitis (demo patient login) — spine + leg trauma with uploaded files.
@@ -574,47 +603,49 @@ export function buildHealthCard(input: {
     );
   }
 
-  const episodes: HealthCardEpisode[] = [
-    {
-      code: "J01.9",
-      nameLt: "Ūminis sinusitas",
-      nameEn: "Acute sinusitis",
-      from: "2025-09-02",
-      to: "2025-09-16",
-      noteLt: "Dėl alergijos penicilinui skirtas klaritromicinas 7 d.",
-      noteEn: "Clarithromycin 7 days due to penicillin allergy.",
-      href: qAllergies,
-    },
-    {
-      code: "U07.1",
-      nameLt: "COVID-19, virusas nustatytas",
-      nameEn: "COVID-19, virus identified",
-      from: "2022-02-03",
-      to: "2022-02-14",
-      noteLt: "Lengva eiga, gydytas namuose.",
-      noteEn: "Mild course, managed at home.",
-    },
-    {
-      code: "M54.2",
-      nameLt: "Kaklo skausmas",
-      nameEn: "Cervicalgia",
-      from: "2025-03-01",
-      to: "2025-04-15",
-      noteLt: "KT + fizioterapija; dešinės C5–C6 foraminalinė stenozė.",
-      noteEn: "CT + physiotherapy; right C5–C6 foraminal stenosis.",
-      href: "/patient/visits/v-2025-03-18",
-    },
-    {
-      code: "K29.70",
-      nameLt: "Gastritas, nepatikslintas, be kraujavimo",
-      nameEn: "Gastritis, unspecified, without bleeding",
-      from: "2025-08-07",
-      to: "2025-09-20",
-      noteLt: "Po EGD — antralinis erozinis gastritas; PPI kursas.",
-      noteEn: "After EGD — antral erosive gastritis; PPI course.",
-      href: "/patient/visits/v-2025-08-07",
-    },
-  ];
+  const episodes: HealthCardEpisode[] = realOnly
+    ? []
+    : [
+        {
+          code: "J01.9",
+          nameLt: "Ūminis sinusitas",
+          nameEn: "Acute sinusitis",
+          from: "2025-09-02",
+          to: "2025-09-16",
+          noteLt: "Dėl alergijos penicilinui skirtas klaritromicinas 7 d.",
+          noteEn: "Clarithromycin 7 days due to penicillin allergy.",
+          href: qAllergies,
+        },
+        {
+          code: "U07.1",
+          nameLt: "COVID-19, virusas nustatytas",
+          nameEn: "COVID-19, virus identified",
+          from: "2022-02-03",
+          to: "2022-02-14",
+          noteLt: "Lengva eiga, gydytas namuose.",
+          noteEn: "Mild course, managed at home.",
+        },
+        {
+          code: "M54.2",
+          nameLt: "Kaklo skausmas",
+          nameEn: "Cervicalgia",
+          from: "2025-03-01",
+          to: "2025-04-15",
+          noteLt: "KT + fizioterapija; dešinės C5–C6 foraminalinė stenozė.",
+          noteEn: "CT + physiotherapy; right C5–C6 foraminal stenosis.",
+          href: "/patient/visits/v-2025-03-18",
+        },
+        {
+          code: "K29.70",
+          nameLt: "Gastritas, nepatikslintas, be kraujavimo",
+          nameEn: "Gastritis, unspecified, without bleeding",
+          from: "2025-08-07",
+          to: "2025-09-20",
+          noteLt: "Po EGD — antralinis erozinis gastritas; PPI kursas.",
+          noteEn: "After EGD — antral erosive gastritis; PPI course.",
+          href: "/patient/visits/v-2025-08-07",
+        },
+      ];
 
   const questionnaireMeds =
     ((v[
@@ -622,7 +653,8 @@ export function buildHealthCard(input: {
     ] as string[]) || []).map((n) => n.trim()).filter(Boolean);
   const seenMed = new Set<string>();
   const meds: HealthCardMed[] = [];
-  for (const name of DEMO_GENE_RISK_MED_NAMES) {
+  const demoMedNames = realOnly ? [] : DEMO_GENE_RISK_MED_NAMES;
+  for (const name of demoMedNames) {
     const key = name.trim().toLowerCase();
     if (!key || seenMed.has(key)) continue;
     seenMed.add(key);
@@ -635,8 +667,9 @@ export function buildHealthCard(input: {
     meds.push(medFromName(name, qMeds, "questionnaire"));
   }
   const takingMedNames = [...questionnaireMeds];
-  const prescribedMedNames = [...DEMO_GENE_RISK_MED_NAMES];
+  const prescribedMedNames = [...demoMedNames];
   if (
+    !realOnly &&
     v["4_current_medications_supplements__are_you_currently_taking_any_supplements"] ===
     "Yes"
   ) {
@@ -658,8 +691,10 @@ export function buildHealthCard(input: {
     takingMedNames.push("Vitaminas D3");
   }
 
-  // Vaccines from uploaded PDFs / invoices
-  const vaccines: HealthCardVaccine[] = [
+  // Vaccines from uploaded PDFs / invoices (demo only)
+  const vaccines: HealthCardVaccine[] = realOnly
+    ? []
+    : [
     {
       id: "vacc-flu-2026",
       nameLt: "Gripo vakcina (sezoninė) — Influvac",
@@ -739,80 +774,82 @@ export function buildHealthCard(input: {
     },
   ];
 
-  const procedures: HealthCardProcedure[] = [
-    {
-      id: "proc-egd",
-      nameLt: "Fibroezofagogastroduodenoskopija (EGD)",
-      nameEn: "Upper endoscopy (EGD)",
-      date: "2025-08-07",
-      whereLt: "Lyfora Endoskopijos kabinetas, Vilnius",
-      whereEn: "Lyfora Endoscopy Suite, Vilnius",
-      typeLt: "procedūra",
-      typeEn: "procedure",
-      resultLt: "Antralinis erozinis gastritas; biopsijos H. pylori.",
-      resultEn: "Antral erosive gastritis; biopsies for H. pylori.",
-      detailLt:
-        "Diagnostinė EGD vietinėje anestezijoje. Pacientas ryjo lanksčią endoskopinę slangą; apžiūrėta stemplė, skrandis ir dvylikapirštė žarna iki D2. Antrume erozijos, paimtos biopsijos.",
-      detailEn:
-        "Diagnostic EGD under topical anaesthesia. Flexible endoscope swallowed; oesophagus, stomach and duodenum to D2 inspected. Antral erosions with biopsies taken.",
-      href: "/patient/health-card/procedures/proc-egd",
-      visitHref: "/patient/visits/v-2025-08-07",
-    },
-    {
-      id: "proc-neck-ct",
-      nameLt: "Kaklo stuburo kompiuterinė tomografija (KT)",
-      nameEn: "Cervical spine CT",
-      date: "2025-03-25",
-      whereLt: "Affidea Diagnostikos centras, Vilnius",
-      whereEn: "Affidea Diagnostic Centre, Vilnius",
-      typeLt: "tyrimas",
-      typeEn: "imaging",
-      resultLt: "C5–C6 dešinė foraminalinė stenozė, osteochondrozė.",
-      resultEn: "Right C5–C6 foraminal stenosis, osteochondrosis.",
-      detailLt:
-        "Spiralinė KT be kontrasto, C2–Th1. Dešinėje C5–C6 neuroforameninė stenozė dėl uncinatinių ataugų hipertrofijos; stuburo kanalas pakankamas.",
-      detailEn:
-        "Helical CT without contrast, C2–Th1. Right C5–C6 foraminal stenosis from uncovertebral hypertrophy; canal calibre preserved.",
-      imageSrc: "/docs/neck-ct-c5c6.png",
-      href: "/patient/health-card/procedures/proc-neck-ct",
-      visitHref: "/patient/visits/v-2025-03-18",
-    },
-    {
-      id: "proc-echo",
-      nameLt: "Echokardiografija",
-      nameEn: "Echocardiography",
-      date: "2025-06-02",
-      whereLt: "Lyfora Heart Center",
-      whereEn: "Lyfora Heart Center",
-      typeLt: "tyrimas",
-      typeEn: "imaging",
-      resultLt: "KS sienelės nežymiai sustorėjusios (11 mm), IF 60 %.",
-      resultEn: "Mild LV wall thickening (11 mm), EF 60%.",
-      detailLt:
-        "Transtorakalinė echo: kairiojo skilvelio sienelės 11 mm, išstūmimo frakcija ~60 %, vožtuvai be reikšmingos regurgitacijos. Stebėti MYBPC3 kontekste.",
-      detailEn:
-        "Transthoracic echo: LV walls 11 mm, EF ~60%, no significant valvular regurgitation. Monitor in MYBPC3 context.",
-      href: "/patient/health-card/procedures/proc-echo",
-      visitHref: "/patient/visits/v-2024-05-14",
-    },
-    {
-      id: "proc-knee",
-      nameLt: "Kairio kelio artroskopija (menisko rezekcija)",
-      nameEn: "Left knee arthroscopy (meniscus resection)",
-      date: "2019-11-18",
-      whereLt: "Lyfora klinika",
-      whereEn: "Lyfora Clinic",
-      typeLt: "operacija",
-      typeEn: "surgery",
-      resultLt: "Be komplikacijų; reabilitacija 6 sav.",
-      resultEn: "Uneventful; 6-week rehab.",
-      detailLt:
-        "Artroskopinė dalinė medialinio menisko rezekcija. Pooperacinė eiga be komplikacijų, kineziterapija 6 savaites.",
-      detailEn:
-        "Arthroscopic partial medial meniscus resection. Uneventful recovery; physiotherapy 6 weeks.",
-      href: "/patient/health-card/procedures/proc-knee",
-    },
-  ];
+  const procedures: HealthCardProcedure[] = realOnly
+    ? []
+    : [
+        {
+          id: "proc-egd",
+          nameLt: "Fibroezofagogastroduodenoskopija (EGD)",
+          nameEn: "Upper endoscopy (EGD)",
+          date: "2025-08-07",
+          whereLt: "Lyfora Endoskopijos kabinetas, Vilnius",
+          whereEn: "Lyfora Endoscopy Suite, Vilnius",
+          typeLt: "procedūra",
+          typeEn: "procedure",
+          resultLt: "Antralinis erozinis gastritas; biopsijos H. pylori.",
+          resultEn: "Antral erosive gastritis; biopsies for H. pylori.",
+          detailLt:
+            "Diagnostinė EGD vietinėje anestezijoje. Pacientas ryjo lanksčią endoskopinę slangą; apžiūrėta stemplė, skrandis ir dvylikapirštė žarna iki D2. Antrume erozijos, paimtos biopsijos.",
+          detailEn:
+            "Diagnostic EGD under topical anaesthesia. Flexible endoscope swallowed; oesophagus, stomach and duodenum to D2 inspected. Antral erosions with biopsies taken.",
+          href: "/patient/health-card/procedures/proc-egd",
+          visitHref: "/patient/visits/v-2025-08-07",
+        },
+        {
+          id: "proc-neck-ct",
+          nameLt: "Kaklo stuburo kompiuterinė tomografija (KT)",
+          nameEn: "Cervical spine CT",
+          date: "2025-03-25",
+          whereLt: "Affidea Diagnostikos centras, Vilnius",
+          whereEn: "Affidea Diagnostic Centre, Vilnius",
+          typeLt: "tyrimas",
+          typeEn: "imaging",
+          resultLt: "C5–C6 dešinė foraminalinė stenozė, osteochondrozė.",
+          resultEn: "Right C5–C6 foraminal stenosis, osteochondrosis.",
+          detailLt:
+            "Spiralinė KT be kontrasto, C2–Th1. Dešinėje C5–C6 neuroforameninė stenozė dėl uncinatinių ataugų hipertrofijos; stuburo kanalas pakankamas.",
+          detailEn:
+            "Helical CT without contrast, C2–Th1. Right C5–C6 foraminal stenosis from uncovertebral hypertrophy; canal calibre preserved.",
+          imageSrc: "/docs/neck-ct-c5c6.png",
+          href: "/patient/health-card/procedures/proc-neck-ct",
+          visitHref: "/patient/visits/v-2025-03-18",
+        },
+        {
+          id: "proc-echo",
+          nameLt: "Echokardiografija",
+          nameEn: "Echocardiography",
+          date: "2025-06-02",
+          whereLt: "Lyfora Heart Center",
+          whereEn: "Lyfora Heart Center",
+          typeLt: "tyrimas",
+          typeEn: "imaging",
+          resultLt: "KS sienelės nežymiai sustorėjusios (11 mm), IF 60 %.",
+          resultEn: "Mild LV wall thickening (11 mm), EF 60%.",
+          detailLt:
+            "Transtorakalinė echo: kairiojo skilvelio sienelės 11 mm, išstūmimo frakcija ~60 %, vožtuvai be reikšmingos regurgitacijos. Stebėti MYBPC3 kontekste.",
+          detailEn:
+            "Transthoracic echo: LV walls 11 mm, EF ~60%, no significant valvular regurgitation. Monitor in MYBPC3 context.",
+          href: "/patient/health-card/procedures/proc-echo",
+          visitHref: "/patient/visits/v-2024-05-14",
+        },
+        {
+          id: "proc-knee",
+          nameLt: "Kairio kelio artroskopija (menisko rezekcija)",
+          nameEn: "Left knee arthroscopy (meniscus resection)",
+          date: "2019-11-18",
+          whereLt: "Lyfora klinika",
+          whereEn: "Lyfora Clinic",
+          typeLt: "operacija",
+          typeEn: "surgery",
+          resultLt: "Be komplikacijų; reabilitacija 6 sav.",
+          resultEn: "Uneventful; 6-week rehab.",
+          detailLt:
+            "Artroskopinė dalinė medialinio menisko rezekcija. Pooperacinė eiga be komplikacijų, kineziterapija 6 savaites.",
+          detailEn:
+            "Arthroscopic partial medial meniscus resection. Uneventful recovery; physiotherapy 6 weeks.",
+          href: "/patient/health-card/procedures/proc-knee",
+        },
+      ];
 
   const types =
     (v["7_lifestyle__type_of_exercise_sport"] as string[]) || [];
@@ -841,7 +878,19 @@ export function buildHealthCard(input: {
     });
   }
 
-  const docs: HealthCardDoc[] = [
+  const docs: HealthCardDoc[] = realOnly
+    ? [
+        {
+          nameLt: "Laboratorinių tyrimų rezultatai (2026-12-01)",
+          nameEn: "Laboratory results (2026-12-01)",
+          date: "2026-12-01",
+          size: "179 KB",
+          kind: "lab",
+          fresh: true,
+          href: "/patient/uploads",
+        },
+      ]
+    : [
     {
       nameLt: "Helicobacter pylori IgG (2026-09-15)",
       nameEn: "Helicobacter pylori IgG (2026-09-15)",
@@ -910,7 +959,7 @@ export function buildHealthCard(input: {
     },
   ];
 
-  if (input.patientId === "patient_male") {
+  if (!realOnly && input.patientId === "patient_male") {
     docs.push(
       {
         nameLt: "Stuburo išvarža / spondiliozė (PDF)",
@@ -967,9 +1016,9 @@ export function buildHealthCard(input: {
     sexEn: input.sex === "female" ? "Female" : "Male",
     age: ageFromDob(input.dob),
     dob: input.dob,
-    bloodGroup: "A(II) Rh+",
-    familyDoctorLt: "Dr. Rūta Petrauskienė",
-    familyDoctorEn: "Dr. Ruta Petrauskienė",
+    bloodGroup: realOnly ? "—" : "A(II) Rh+",
+    familyDoctorLt: realOnly ? "—" : "Dr. Rūta Petrauskienė",
+    familyDoctorEn: realOnly ? "—" : "Dr. Ruta Petrauskienė",
     allergies: allergyItems,
     vitals: {
       bp,
@@ -1000,7 +1049,7 @@ export function buildHealthCard(input: {
     medsHref: qMeds,
     vaccines,
     procedures,
-    visits: pastVisits(),
+    visits: realOnly ? [] : pastVisits(),
     visitsHref: "/patient/visits?tab=history",
     docs,
     docsUploadHref: "/patient/uploads",

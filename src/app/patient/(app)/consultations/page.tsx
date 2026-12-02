@@ -10,12 +10,14 @@ import {
   pastConsultations,
   upcomingConsultations,
 } from "@/lib/health/demo-consultations";
+import { usesOnlyRealClinicalData } from "@/lib/health/patient-data-mode";
 
 export default async function ConsultationsPage() {
   const current = await getCurrentUser();
   if (!current?.patient) redirect("/login/patient");
   const locale = (current.user.locale as "lt" | "en") || "lt";
   const labels = t(locale);
+  const realOnly = usesOnlyRealClinicalData(current.patient.id);
 
   const mapConsult = (c: ReturnType<typeof upcomingConsultations>[number]) => ({
     id: c.id,
@@ -30,17 +32,19 @@ export default async function ConsultationsPage() {
     visitHref: c.visitId ? `/patient/visits/${c.visitId}` : undefined,
   });
 
-  const upcoming = upcomingConsultations().map(mapConsult);
-  const past = pastConsultations().map(mapConsult);
-  const chats = chatThreadsSorted().map((th) => ({
-    id: th.id,
-    title: locale === "en" ? th.titleEn : th.titleLt,
-    doctor: locale === "en" ? th.doctorEn : th.doctorLt,
-    specialty: locale === "en" ? th.specialtyEn : th.specialtyLt,
-    preview: locale === "en" ? th.previewEn : th.previewLt,
-    when: formatChatWhen(th.lastAt, locale),
-    unread: th.unread,
-  }));
+  const upcoming = realOnly ? [] : upcomingConsultations().map(mapConsult);
+  const past = realOnly ? [] : pastConsultations().map(mapConsult);
+  const chats = realOnly
+    ? []
+    : chatThreadsSorted().map((th) => ({
+        id: th.id,
+        title: locale === "en" ? th.titleEn : th.titleLt,
+        doctor: locale === "en" ? th.doctorEn : th.doctorLt,
+        specialty: locale === "en" ? th.specialtyEn : th.specialtyLt,
+        preview: locale === "en" ? th.previewEn : th.previewLt,
+        when: formatChatWhen(th.lastAt, locale),
+        unread: th.unread,
+      }));
 
   return (
     <ConsultationsHub

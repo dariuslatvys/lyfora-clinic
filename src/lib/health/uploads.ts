@@ -4,6 +4,7 @@ import { randomUUID } from "crypto";
 import { desc, eq } from "drizzle-orm";
 import { getDb, getSqlite } from "@/lib/db";
 import { patientUploads } from "@/lib/db/schema";
+import { usesOnlyRealClinicalData } from "@/lib/health/patient-data-mode";
 
 export const UPLOAD_CATEGORIES = [
   "labs",
@@ -109,6 +110,9 @@ export function deletePatientUpload(patientId: string, uploadId: string) {
 
 /** Seed bundled public demo docs into patient_uploads once. */
 export function ensureDemoUploadsSeeded(patientId: string) {
+  // Real profiles (e.g. Sergejus) must not inherit Jonas/Rasa demo PDFs.
+  if (usesOnlyRealClinicalData(patientId)) return;
+
   const existing = listPatientUploads(patientId);
   if (existing.length > 0) return;
 

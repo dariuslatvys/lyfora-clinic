@@ -10,6 +10,7 @@ import {
   type AnalyticsSeries,
 } from "@/components/patient/analytics-view";
 import { DEMO_VISITS } from "@/lib/health/demo-visits";
+import { usesOnlyRealClinicalData } from "@/lib/health/patient-data-mode";
 
 const PEN: Record<RiskColour, number> = {
   grey: 0,
@@ -177,7 +178,9 @@ export default async function AnalyticsPage() {
     .sort((a, b) => Math.abs(b.delta) - Math.abs(a.delta))
     .slice(0, 8);
 
-  const visits = DEMO_VISITS.length;
+  const visits = usesOnlyRealClinicalData(current.patient.id)
+    ? 0
+    : DEMO_VISITS.length;
 
   return (
     <AnalyticsView

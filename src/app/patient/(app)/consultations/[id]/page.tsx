@@ -7,6 +7,7 @@ import {
   formatConsultWhen,
   getConsultation,
 } from "@/lib/health/demo-consultations";
+import { usesOnlyRealClinicalData } from "@/lib/health/patient-data-mode";
 
 export default async function ConsultationDetailPage({
   params,
@@ -16,6 +17,7 @@ export default async function ConsultationDetailPage({
   const { id } = await params;
   const current = await getCurrentUser();
   if (!current?.patient) redirect("/login/patient");
+  if (usesOnlyRealClinicalData(current.patient.id)) notFound();
   const locale = (current.user.locale as "lt" | "en") || "lt";
   const labels = t(locale);
   const c = getConsultation(id);

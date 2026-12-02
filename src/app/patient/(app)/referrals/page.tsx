@@ -5,6 +5,7 @@ import {
   allReferrals,
   referralStatusLabel,
 } from "@/lib/health/demo-visits";
+import { usesOnlyRealClinicalData } from "@/lib/health/patient-data-mode";
 import { ReferralsTabs } from "@/components/patient/referrals-tabs";
 
 export default async function ReferralsPage() {
@@ -12,7 +13,9 @@ export default async function ReferralsPage() {
   if (!current?.patient) redirect("/login/patient");
   const locale = (current.user.locale as "lt" | "en") || "lt";
   const labels = t(locale);
-  const rows = allReferrals();
+  const rows = usesOnlyRealClinicalData(current.patient.id)
+    ? []
+    : allReferrals();
 
   const mapRow = (r: (typeof rows)[number]) => ({
     id: r.id,

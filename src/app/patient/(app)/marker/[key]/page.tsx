@@ -31,6 +31,7 @@ import {
   visitPlace,
   visitTitle,
 } from "@/lib/health/demo-visits";
+import { usesOnlyRealClinicalData } from "@/lib/health/patient-data-mode";
 
 function guessCategory(categoriesJson: string): HealthCategoryId | null {
   let cats: string[] = [];
@@ -52,8 +53,10 @@ function guessCategory(categoriesJson: string): HealthCategoryId | null {
 
 function bookingSlotsFor(
   markerKey: string,
-  locale: "lt" | "en"
+  locale: "lt" | "en",
+  realOnly: boolean
 ) {
+  if (realOnly) return [];
   const kind = physicalBookingSpecialty(markerKey);
   const all = upcomingVisits();
   const filtered = all.filter((v) => {
@@ -148,7 +151,13 @@ export default async function MarkerDetailPage({
       : `Paaiškink mano ${physical ? "fizinį rodiklį" : "žymenį"} ${name} (${reading || "nėra reikšmės"}) paprasta kalba pagal mano duomenis`;
 
   const bookKind = physicalBookingSpecialty(markerKey);
-  const bookSlots = plain.adviseDoctor ? bookingSlotsFor(markerKey, locale) : [];
+  const bookSlots = plain.adviseDoctor
+    ? bookingSlotsFor(
+        markerKey,
+        locale,
+        usesOnlyRealClinicalData(current.patient.id)
+      )
+    : [];
   const bookLabel =
     bookKind === "cardio"
       ? locale === "en"

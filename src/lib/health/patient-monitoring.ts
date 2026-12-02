@@ -17,6 +17,7 @@ import {
   refNoon,
   type PatientCalendarEvent,
 } from "@/lib/health/patient-monitoring-shared";
+import { usesOnlyRealClinicalData } from "@/lib/health/patient-data-mode";
 
 export * from "@/lib/health/patient-monitoring-shared";
 
@@ -42,9 +43,12 @@ export function listPatientCalendarEvents(opts: {
 }): PatientCalendarEvent[] {
   const now = refNoon();
   const events: PatientCalendarEvent[] = [];
+  const realOnly = usesOnlyRealClinicalData(opts.patientId);
 
-  for (const v of upcomingVisits()) {
-    events.push(demoVisitToEvent(v));
+  if (!realOnly) {
+    for (const v of upcomingVisits()) {
+      events.push(demoVisitToEvent(v));
+    }
   }
 
   for (const v of listClinicVisitsForPatient(opts.patientId)) {
@@ -62,21 +66,23 @@ export function listPatientCalendarEvents(opts: {
     });
   }
 
-  for (const m of listMonitoringPlan({
-    sex: opts.sex,
-    vaccines: opts.vaccines,
-  })) {
-    events.push({
-      id: `cal-${m.id}`,
-      date: m.nextDue,
-      kind: m.kind,
-      titleLt: m.titleLt,
-      titleEn: m.titleEn,
-      detailLt: `${m.cadenceLt}. ${m.detailLt}`,
-      detailEn: `${m.cadenceEn}. ${m.detailEn}`,
-      href: m.href,
-      time: null,
-    });
+  if (!realOnly) {
+    for (const m of listMonitoringPlan({
+      sex: opts.sex,
+      vaccines: opts.vaccines,
+    })) {
+      events.push({
+        id: `cal-${m.id}`,
+        date: m.nextDue,
+        kind: m.kind,
+        titleLt: m.titleLt,
+        titleEn: m.titleEn,
+        detailLt: `${m.cadenceLt}. ${m.detailLt}`,
+        detailEn: `${m.cadenceEn}. ${m.detailEn}`,
+        href: m.href,
+        time: null,
+      });
+    }
   }
 
   const min = isoAddDays(now, -14);

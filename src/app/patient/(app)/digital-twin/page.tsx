@@ -15,6 +15,7 @@ import {
   visitDoctor,
   visitTitle,
 } from "@/lib/health/demo-visits";
+import { usesOnlyRealClinicalData } from "@/lib/health/patient-data-mode";
 
 const RANK: Record<RiskColour, number> = {
   grey: 0,
@@ -76,13 +77,15 @@ export default async function DigitalTwinPage({
     href: `/patient/digital-twin/${c.id}`,
   }));
 
-  const visits = upcomingVisits(3).map((v) => ({
-    id: v.id,
-    when: formatVisitWhen(v, locale),
-    title: visitTitle(v, locale),
-    withWhom: visitDoctor(v, locale),
-    href: `/patient/visits/${v.id}`,
-  }));
+  const visits = usesOnlyRealClinicalData(current.patient.id)
+    ? []
+    : upcomingVisits(3).map((v) => ({
+        id: v.id,
+        when: formatVisitWhen(v, locale),
+        title: visitTitle(v, locale),
+        withWhom: visitDoctor(v, locale),
+        href: `/patient/visits/${v.id}`,
+      }));
 
   const computedGoals = goalsFromMetrics(twin.markers, locale, 5);
   const goals =

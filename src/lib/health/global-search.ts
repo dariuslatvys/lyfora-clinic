@@ -23,6 +23,7 @@ import {
 } from "@/lib/health/demo-visits";
 import { buildHealthCard } from "@/lib/health/health-card-data";
 import { INTEGRATION_DEMOS } from "@/lib/health/integrations-demo";
+import { usesOnlyRealClinicalData } from "@/lib/health/patient-data-mode";
 import { loadDigitalTwin } from "@/lib/health/load-twin";
 import {
   parseStoredAnswers,
@@ -451,7 +452,11 @@ export function buildPatientSearchIndex(input: {
     }
   }
 
-  for (const visit of DEMO_VISITS.map((v) => withResolvedVisitDate(v))) {
+  const skipFabricatedClinic = usesOnlyRealClinicalData(patientId);
+
+  for (const visit of skipFabricatedClinic
+    ? []
+    : DEMO_VISITS.map((v) => withResolvedVisitDate(v))) {
     const title = visitTitle(visit, locale);
     const bits = [
       visitDoctor(visit, locale),
@@ -507,7 +512,7 @@ export function buildPatientSearchIndex(input: {
     }
   }
 
-  for (const rx of DEMO_PRESCRIPTIONS) {
+  for (const rx of skipFabricatedClinic ? [] : DEMO_PRESCRIPTIONS) {
     pushDoc(out, {
       id: `rx:${rx.id}`,
       kind: "prescription",
@@ -537,7 +542,7 @@ export function buildPatientSearchIndex(input: {
     });
   }
 
-  for (const c of DEMO_CONSULTATIONS) {
+  for (const c of skipFabricatedClinic ? [] : DEMO_CONSULTATIONS) {
     pushDoc(out, {
       id: `consult:${c.id}`,
       kind: "consultation",
@@ -563,7 +568,7 @@ export function buildPatientSearchIndex(input: {
     });
   }
 
-  for (const thread of DEMO_CHAT_THREADS) {
+  for (const thread of skipFabricatedClinic ? [] : DEMO_CHAT_THREADS) {
     pushDoc(out, {
       id: `chat:${thread.id}`,
       kind: "chat",

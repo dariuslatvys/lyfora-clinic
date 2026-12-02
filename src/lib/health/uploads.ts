@@ -108,10 +108,36 @@ export function deletePatientUpload(patientId: string, uploadId: string) {
   return true;
 }
 
+/** Drop Jonas/Rasa demo PDFs from a real-profile patient; keep real lab/DNA files. */
+export function purgeFabricatedUploads(patientId: string) {
+  if (!usesOnlyRealClinicalData(patientId)) return;
+  const rows = listPatientUploads(patientId);
+  for (const row of rows) {
+    const note = String(row.note || "").toLowerCase();
+    const name = `${row.originalName} ${row.storedName}`.toLowerCase();
+    const isDemoBundle =
+      note.includes("demo") ||
+      name.includes("helicobacter") ||
+      name.includes("gripas") ||
+      name.includes("ticovac") ||
+      name.includes("kaklo-kt") ||
+      name.includes("neck-ct") ||
+      name.includes("prevenar");
+    const notLabOrGene =
+      row.category !== "labs" && row.category !== "genetics";
+    if (isDemoBundle || notLabOrGene) {
+      deletePatientUpload(patientId, row.id);
+    }
+  }
+}
+
 /** Seed bundled public demo docs into patient_uploads once. */
 export function ensureDemoUploadsSeeded(patientId: string) {
   // Real profiles (e.g. Sergejus) must not inherit Jonas/Rasa demo PDFs.
-  if (usesOnlyRealClinicalData(patientId)) return;
+  if (usesOnlyRealClinicalData(patientId)) {
+    purgeFabricatedUploads(patientId);
+    return;
+  }
 
   const existing = listPatientUploads(patientId);
   if (existing.length > 0) return;

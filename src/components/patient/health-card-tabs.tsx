@@ -27,6 +27,7 @@ import {
 import { MedToleranceCheck } from "@/components/patient/med-tolerance-check";
 import type { PharmaSnpRow } from "@/components/patient/pharma-genes-tabs";
 import { MonitoringPane } from "@/components/patient/monitoring-pane";
+import { usesOnlyRealClinicalData } from "@/lib/health/patient-data-mode";
 
 const TAB_ORDER: { id: HealthCardTabId; labelKey: keyof Dictionary }[] = [
   { id: "sum", labelKey: "cardSummary" },
@@ -55,6 +56,7 @@ export function HealthCardTabs({
   pharmaSnps = [],
   readOnly = false,
   initialTab = "sum",
+  patientId = null,
 }: {
   locale: "lt" | "en";
   labels: Dictionary;
@@ -63,8 +65,10 @@ export function HealthCardTabs({
   /** Hide patient-only questionnaire CTA (doctor chart). */
   readOnly?: boolean;
   initialTab?: HealthCardTabId;
+  patientId?: string | null;
 }) {
   const [tab, setTab] = useState<HealthCardTabId>(initialTab);
+  const realOnly = usesOnlyRealClinicalData(patientId);
 
   const headMeta = useMemo(() => {
     const sex = locale === "en" ? card.sexEn : card.sexLt;
@@ -136,6 +140,7 @@ export function HealthCardTabs({
           locale={locale}
           sex={card.sex}
           vaccines={card.vaccines}
+          empty={realOnly}
         />
       ) : null}
       {tab === "proc" ? <ProceduresPane locale={locale} card={card} /> : null}

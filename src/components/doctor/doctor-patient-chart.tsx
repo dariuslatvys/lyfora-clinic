@@ -240,6 +240,7 @@ export function DoctorPatientChart({
           pharmaSnps={pharmaSnps}
           readOnly
           initialTab={healthTab}
+          patientId={patientId}
           key={healthTab}
         />
       )}

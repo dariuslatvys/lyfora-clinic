@@ -131,14 +131,17 @@ export function MonitoringPane({
   locale,
   sex,
   vaccines = [],
+  empty = false,
 }: {
   locale: "lt" | "en";
   sex: "male" | "female";
   vaccines?: HealthCardVaccine[];
+  /** Real profiles: no invented monitoring schedule. */
+  empty?: boolean;
 }) {
   const items = useMemo(
-    () => listMonitoringPlan({ sex, vaccines }),
-    [sex, vaccines]
+    () => (empty ? [] : listMonitoringPlan({ sex, vaccines })),
+    [sex, vaccines, empty]
   );
   const today = useMemo(() => isoDay(new Date()), []);
   const [selected, setSelected] = useState(today);

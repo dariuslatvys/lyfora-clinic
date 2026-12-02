@@ -3,6 +3,7 @@ import type { QuestionnaireAnswers } from "./questionnaire";
 import { formatFamilyMemberSummary } from "./family-history";
 import { optionLabel } from "./questionnaire";
 import { usesOnlyRealClinicalData } from "./patient-data-mode";
+import { listPatientUploads } from "./uploads";
 
 export type HealthCardTabId =
   | "sum"
@@ -387,6 +388,86 @@ export function buildHealthCard(input: {
   const qConditions = "/patient/health-card/questionnaire?step=2";
   const qMeds = "/patient/health-card/questionnaire?step=4";
   const qAllergies = "/patient/health-card/questionnaire?step=3";
+
+  // Real profiles (Sergejus): DNA + labs live elsewhere. Health card keeps only
+  // questionnaire profile/lifestyle — never invent diagnoses, illnesses, Rx, docs.
+  if (realOnly) {
+    const types =
+      (v["7_lifestyle__type_of_exercise_sport"] as string[]) || [];
+    const freq = String(v["7_lifestyle__exercise_frequency"] || "");
+    const sleepDur = String(v["7_lifestyle__average_sleep_duration"] || "");
+    const sleepQual = String(v["7_lifestyle__sleep_quality"] || "");
+    const smoking = mapSmoking(
+      v["7_lifestyle__do_you_smoke_or_use_nicotine_products"]
+    );
+    const alcohol = mapAlcohol(v["7_lifestyle__alcohol_consumption"]);
+    // Only real uploaded lab/genetics files — never demo Helicobacter/vaccine PDFs.
+    const realDocs: HealthCardDoc[] = listPatientUploads(input.patientId || "")
+      .filter((u) => {
+        if (u.category !== "labs" && u.category !== "genetics") return false;
+        const blob = `${u.note || ""} ${u.originalName} ${u.storedName}`.toLowerCase();
+        if (blob.includes("demo")) return false;
+        if (/helicobacter|gripas|ticovac|prevenar|kaklo-kt|neck-ct/.test(blob))
+          return false;
+        return true;
+      })
+      .map((u) => ({
+        nameLt: u.originalName,
+        nameEn: u.originalName,
+        date: (u.createdAt || "").slice(0, 10),
+        size:
+          u.sizeBytes != null
+            ? `${Math.max(1, Math.round(u.sizeBytes / 1024))} KB`
+            : "—",
+        kind: u.category === "genetics" ? ("report" as const) : ("lab" as const),
+        href: `/api/patient/uploads/${u.id}/file`,
+      }));
+    return {
+      patientName: input.patientName,
+      sex: input.sex === "female" ? "female" : "male",
+      sexLt: input.sex === "female" ? "Moteris" : "Vyras",
+      sexEn: input.sex === "female" ? "Female" : "Male",
+      age: ageFromDob(input.dob),
+      dob: input.dob,
+      bloodGroup: "—",
+      familyDoctorLt: "—",
+      familyDoctorEn: "—",
+      allergies: [],
+      vitals: {
+        bp,
+        weightKg: weight,
+        heightCm: height,
+        bmi: bmiOf(height, weight),
+        bpHref: "/patient/marker/BLOOD_PRESSURE?cat=cardiovascular",
+      },
+      lifestyle: {
+        smokingLt: smoking.lt,
+        smokingEn: smoking.en,
+        alcoholLt: alcohol.lt,
+        alcoholEn: alcohol.en,
+        activityLt: mapActivityLt(freq, types),
+        activityEn: mapActivityEn(freq, types),
+        sleepLt: mapSleep(sleepDur, sleepQual, "lt"),
+        sleepEn: mapSleep(sleepDur, sleepQual, "en"),
+        href: qLifestyle,
+      },
+      family: [],
+      familyHref: qFamily,
+      conditions: [],
+      conditionsHref: qConditions,
+      episodes: [],
+      meds: [],
+      takingMedNames: [],
+      prescribedMedNames: [],
+      medsHref: qMeds,
+      vaccines: [],
+      procedures: [],
+      visits: [],
+      visitsHref: "/patient/visits",
+      docs: realDocs,
+      docsUploadHref: "/patient/uploads",
+    };
+  }
 
   const allergyItems: { lt: string; en: string; href?: string }[] = [];
   const food = (v["3_allergies__food_allergies"] as string[]) || [];

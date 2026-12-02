@@ -29,6 +29,7 @@ import {
 } from "@/lib/health/clinic-visits";
 import { ensurePetraitisPatient } from "@/lib/health/petraitis-patient";
 import { ensurePavlovasPatient } from "@/lib/health/pavlovas-patient";
+import { usesOnlyRealClinicalData } from "@/lib/health/patient-data-mode";
 import { DoctorIssuePrescription } from "@/components/doctor/doctor-issue-prescription";
 
 const RANK: Record<RiskColour, number> = {
@@ -96,13 +97,15 @@ export default async function DoctorPatientChartPage({
         locale === "en" ? "Lyfora clinician" : "Lyfora gydytojas",
       href: `/doctor/patients/${id}#clinic-visits`,
     }));
-  const demoUpcoming = upcomingVisits(3).map((v) => ({
-    id: v.id,
-    when: formatVisitWhen(v, locale),
-    title: visitTitle(v, locale),
-    withWhom: visitDoctor(v, locale),
-    href: `/doctor/patients/${id}`,
-  }));
+  const demoUpcoming = usesOnlyRealClinicalData(id)
+    ? []
+    : upcomingVisits(3).map((v) => ({
+        id: v.id,
+        when: formatVisitWhen(v, locale),
+        title: visitTitle(v, locale),
+        withWhom: visitDoctor(v, locale),
+        href: `/doctor/patients/${id}`,
+      }));
   const visits = [...clinicUpcoming, ...demoUpcoming].slice(0, 6);
 
   const computedGoals = goalsFromMetrics(twin.markers, locale, 5);

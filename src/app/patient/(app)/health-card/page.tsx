@@ -91,6 +91,7 @@ export default async function HealthCardPage({
         card={card}
         pharmaSnps={pharmaSnps}
         initialTab={initialTab}
+        patientId={current.patient.id}
       />
     </div>
   );

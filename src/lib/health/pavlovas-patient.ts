@@ -300,9 +300,17 @@ function seedLabUpload() {
   );
   if (!fs.existsSync(src)) return;
   const bytes = fs.readFileSync(src);
-  const storedName = "seed-laboratoriniu_tyrimu_rezultatai.pdf";
+  const storedName = "laboratoriniu_tyrimu_rezultatai.pdf";
   const dest = path.join(dir, storedName);
-  if (!fs.existsSync(dest)) fs.writeFileSync(dest, bytes);
+  fs.writeFileSync(dest, bytes);
+  // Drop legacy seeded filename if present, then upsert the real lab PDF.
+  sqlite
+    .prepare(
+      `DELETE FROM patient_uploads WHERE patient_id = ? AND (
+         id = 'pavlovas-lab-pdf' OR stored_name LIKE '%laboratoriniu_tyrimu_rezultatai.pdf'
+       )`
+    )
+    .run(PAVLOVAS_ID);
   insert.run(
     "pavlovas-lab-pdf",
     PAVLOVAS_ID,

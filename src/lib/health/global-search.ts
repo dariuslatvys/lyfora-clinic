@@ -717,7 +717,9 @@ export function buildPatientSearchIndex(input: {
     });
   }
 
-  for (const demo of Object.values(INTEGRATION_DEMOS)) {
+  for (const demo of skipFabricatedClinic
+    ? []
+    : Object.values(INTEGRATION_DEMOS)) {
     pushDoc(out, {
       id: `int:${demo.slug}`,
       kind: "integration",

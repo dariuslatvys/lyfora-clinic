@@ -7421,11 +7421,12 @@ a.mon-event-card:hover {
   left: 50%;
   top: 50%;
   transform: translate(-50%, -50%);
-  width: 108%;
-  height: auto;
+  width: 100%;
+  height: 100%;
   max-width: none;
   display: block;
   object-fit: contain;
+  object-position: center center;
   opacity: 0.96;
   mix-blend-mode: normal;
   filter: contrast(1.06) saturate(1.12) brightness(1.05);
@@ -7436,6 +7437,10 @@ a.mon-event-card:hover {
 .twin-stage[data-sex="male"] .twin-photo {
   mix-blend-mode: screen;
   opacity: 0.95;
+  /* Portrait twin art: keep full head→legs inside the portal so focus % match organs. */
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
 }
 
 .twin-ping {

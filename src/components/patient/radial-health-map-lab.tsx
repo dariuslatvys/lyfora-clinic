@@ -70,24 +70,24 @@ type OrganTwin = {
 };
 
 /**
- * Focus dots as % inside the circular portal (figure). Calibrated to
- * body-twin-hub anatomy: heart in upper chest, liver under right ribs
- * (viewer's left), muscles along the limb — not the heart.
+ * Focus dots as % of the portal box. Male twin is portrait art in a square
+ * portal with object-fit:contain (letterboxed sides): portalX =
+ * 50+(imgX-50)*(864/1152), portalY ≈ imgY. Sampled from body-twin-hub.png.
  */
 const FOCUS_BY_ID: Record<string, BodyFocus> = {
-  cardio_metabolic: { x: 54, y: 26, kind: "point" },
-  cardiovascular: { x: 54, y: 26, kind: "point" },
-  mental: { x: 50, y: 12, kind: "point" },
-  reproductive: { x: 50, y: 52, kind: "ovaries" },
-  hormones_women: { x: 50, y: 52, kind: "ovaries" },
+  cardio_metabolic: { x: 52, y: 24, kind: "point" },
+  cardiovascular: { x: 52, y: 24, kind: "point" },
+  mental: { x: 50, y: 5, kind: "point" },
+  reproductive: { x: 50, y: 54, kind: "ovaries" },
+  hormones_women: { x: 50, y: 54, kind: "ovaries" },
   // Liver (anatomical right = viewer's left)
-  pharmacogenetics: { x: 42, y: 36, kind: "point" },
-  metabolic: { x: 42, y: 36, kind: "point" },
-  // Musculature (thigh / limb), not chest
-  physical: { x: 58, y: 58, kind: "point" },
-  immune: { x: 50, y: 34, kind: "point" },
-  oncology: { x: 50, y: 30, kind: "point" },
-  hormones_men: { x: 50, y: 52, kind: "point" },
+  pharmacogenetics: { x: 45, y: 35, kind: "point" },
+  metabolic: { x: 45, y: 35, kind: "point" },
+  // Musculature (thigh), not chest
+  physical: { x: 54, y: 62, kind: "point" },
+  immune: { x: 50, y: 32, kind: "point" },
+  oncology: { x: 50, y: 28, kind: "point" },
+  hormones_men: { x: 50, y: 54, kind: "point" },
 };
 
 const ORGAN_BY_ID: Record<string, OrganTwin[]> = {

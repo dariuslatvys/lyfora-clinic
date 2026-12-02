@@ -188,11 +188,11 @@ function SnpRow({
             </span>
           </span>
           {actives.length ? (
-            <p className="text-xs text-[var(--ink)] m-0 mt-1 font-medium">
+            <p className="text-xs text-[var(--ink-soft)] m-0 mt-1">
               {locale === "en"
                 ? "Active substance with sensitivity: "
                 : "Veiklioji medžiaga su jautrumu: "}
-              <span className="text-[var(--accent-ink,var(--ink))]">
+              <span className="font-semibold text-[var(--ink)]">
                 {actives.join(", ")}
               </span>
             </p>
